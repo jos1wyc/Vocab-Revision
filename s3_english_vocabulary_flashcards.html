@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S3 English Vocabulary Flashcards | Kowloon True Light School</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom 3D Card Flip Styles */
+    .perspective-1000 {
+      perspective: 1200px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    /* Smooth scrollbar for horizontal deck tabs on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-indigo-100 selection:text-indigo-800">
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold text-sm shadow-sm">S3</span>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">English Vocabulary Flashcards</h1>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Kowloon True Light School · 2026–2027 First Examination Scope (81 Words)</p>
+      </div>
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <span id="header-learned-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span id="learned-count">0</span> / 81 Learned
+        </span>
+        <button id="toggle-list-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          All Cards List
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Deck Selector Tabs -->
+    <div class="mb-6">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2" id="deck-tabs">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Progress Bar & Secondary Filter Row -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+        <div class="flex items-center gap-3">
+          <span class="text-sm font-semibold text-slate-700">
+            Card <span id="current-index" class="text-indigo-600">1</span> of <span id="total-count">81</span>
+          </span>
+          <span id="deck-progress-percent" class="text-xs font-medium text-slate-400">(1%)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="filter-review-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            Need Review Only (<span id="review-count-btn">81</span>)
+          </button>
+          <button id="shuffle-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition cursor-pointer" title="Shuffle deck">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+            Shuffle
+          </button>
+          <button id="reset-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition cursor-pointer" title="Reset progress">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Reset
+          </button>
+        </div>
+      </div>
+      <!-- Progress Bar -->
+      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+        <div id="progress-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: 1.2%;"></div>
+      </div>
+    </div>
+
+    <!-- Flashcard Stage -->
+    <div id="empty-state" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-12 text-center mb-6">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <h3 class="text-xl font-bold text-slate-900 mb-1">All caught up!</h3>
+      <p class="text-slate-500 text-sm mb-5">You have marked every card in this deck as learned.</p>
+      <button id="show-all-empty-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer">
+        Show All Cards
+      </button>
+    </div>
+
+    <div id="card-stage" class="perspective-1000 mb-6 select-none">
+      <div id="flashcard" class="relative w-full min-h-[340px] sm:min-h-[380px] transform-style-3d cursor-pointer" role="button" tabindex="0" aria-label="Flip flashcard">
+
+        <!-- FRONT OF CARD (Cantonese Definition) -->
+        <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border border-slate-200/90 shadow-lg shadow-slate-200/50 p-6 sm:p-10 flex flex-col justify-between">
+          <!-- Top Meta -->
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="front-deck-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                Unit 6: Ageism
+              </span>
+              <span id="front-id-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500">
+                #1
+              </span>
+            </div>
+            <span id="front-status-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/60">
+              Need Review
+            </span>
+          </div>
+
+          <!-- Center Cantonese Definition -->
+          <div class="flex-1 flex flex-col items-center justify-center text-center my-6">
+            <p class="text-xs uppercase tracking-widest font-semibold text-slate-400 mb-3">Cantonese Definition · 粵語釋義</p>
+            <h2 id="front-cantonese" class="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 leading-snug tracking-tight">
+              提升、增強
+            </h2>
+          </div>
+
+          <!-- Bottom Hint -->
+          <div class="flex items-center justify-center gap-2 text-xs text-slate-400 font-medium">
+            <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>Click card or press <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600 font-mono text-[11px]">Space</kbd> to reveal English answer</span>
+          </div>
+        </div>
+
+        <!-- BACK OF CARD (English Word & Forms) -->
+        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-indigo-50/70 via-white to-slate-50 rounded-3xl border-2 border-indigo-200 shadow-lg shadow-indigo-100/60 p-6 sm:p-10 flex flex-col justify-between">
+          <!-- Top Meta -->
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="back-deck-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800">
+                Unit 6: Ageism
+              </span>
+              <span id="back-id-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-white text-slate-500 border border-slate-200">
+                #1
+              </span>
+            </div>
+            <button id="speak-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-white hover:bg-indigo-600 text-indigo-600 hover:text-white border border-indigo-200 shadow-sm transition cursor-pointer" title="Listen to pronunciation">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+              Listen
+            </button>
+          </div>
+
+          <!-- Center English Word & Forms Breakdown -->
+          <div class="flex-1 flex flex-col items-center justify-center text-center my-4">
+            <p id="back-cantonese-sub" class="text-sm text-slate-500 font-medium mb-2">提升、增強</p>
+            <h2 id="back-word" class="text-3xl sm:text-5xl font-extrabold text-indigo-700 tracking-tight mb-4">
+              enhance
+            </h2>
+            <!-- Structured Forms Container -->
+            <div id="back-forms" class="w-full max-w-xl flex flex-wrap items-center justify-center gap-2 mt-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Bottom Status Toggle -->
+          <div class="flex items-center justify-center gap-3 pt-2 border-t border-slate-200/70">
+            <button id="mark-review-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition cursor-pointer">
+              Need Review
+            </button>
+            <button id="mark-learned-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-emerald-500 bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              Mark as Learned
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Navigation Controls -->
+    <div class="flex items-center justify-center gap-3 sm:gap-4 mb-10">
+      <button id="prev-btn" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm border border-slate-200 shadow-sm active:scale-95 transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        <span class="hidden sm:inline">Previous</span>
+      </button>
+
+      <button id="flip-btn" class="inline-flex items-center gap-2 px-8 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-200 active:scale-95 transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        Flip Card
+      </button>
+
+      <button id="next-btn" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm border border-slate-200 shadow-sm active:scale-95 transition cursor-pointer">
+        <span class="hidden sm:inline">Next</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <!-- Keyboard Shortcut Hints -->
+    <div class="text-center text-xs text-slate-400 mb-10 flex flex-wrap items-center justify-center gap-4">
+      <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded font-mono text-[11px] text-slate-600">←</kbd> Previous</span>
+      <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded font-mono text-[11px] text-slate-600">Space</kbd> Flip</span>
+      <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded font-mono text-[11px] text-slate-600">→</kbd> Next</span>
+    </div>
+
+    <!-- Searchable All Cards Reference Table -->
+    <section id="reference-section" class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">All Cards Reference List</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Search by English word, Cantonese meaning, or unit. Click any row to jump to that card.</p>
+        </div>
+        <div class="relative w-full sm:w-72">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+          <input id="search-input" type="text" placeholder="Search words or 釋義..." class="w-full pl-9 pr-4 py-2 rounded-xl text-sm bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition" />
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <th class="py-3 px-4 w-12">#</th>
+              <th class="py-3 px-4">English Word</th>
+              <th class="py-3 px-4">Cantonese Definition</th>
+              <th class="py-3 px-4 hidden md:table-cell">Tenses / Word Forms</th>
+              <th class="py-3 px-4 text-right w-28">Status</th>
+            </tr>
+          </thead>
+          <tbody id="reference-tbody" class="divide-y divide-slate-100 text-sm">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Custom Reset Confirmation Modal (No native confirm/alert) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full p-6">
+      <h4 class="text-lg font-bold text-slate-900 mb-2">Reset Progress?</h4>
+      <p class="text-sm text-slate-500 mb-5">This will clear all your "Learned" markers and reset all 81 words back to Need Review.</p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="cancel-reset-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">Cancel</button>
+        <button id="confirm-reset-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg">
+    Action completed
+  </div>
+
+  <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-400">
+    Kowloon True Light School · S3 English Language (2026–2027) First Examination Scope
+  </footer>
+
+  <script>
+    // Complete 81-word vocabulary dataset
+    const DECKS = [
+      { id: 'all', label: 'All Words', count: 81 },
+      { id: 'ds6', label: 'Developing Skills Unit 6: Ageism', count: 20 },
+      { id: 'ns8', label: 'North Star 4 Unit 8: Smartphones', count: 38 },
+      { id: 'www2', label: 'World within Words 2: Marine', count: 11 },
+      { id: 'rrw', label: 'Reading for the Real World 5 & 6', count: 12 },
+    ];
+
+    const VOCAB_DATA = [
+      // --- DECK 1: Developing Skills Unit 6 (Ageism) ---
+      { id: 1, deck: 'ds6', deckShort: 'Unit 6: Ageism', word: 'enhance', cantonese: '提升、增強', forms: 'v. (enhanced, enhanced, enhancing) | n. enhancement' },
+      { id: 2, deck: 'ds6', deckShort: 'Unit 6: Ageism', word: '*(be) bombarded with', cantonese: '被……轟炸、受到大量……衝擊', forms: 'phr. v. (passive: is/are/was/were bombarded with) | v. bombard (bombarded, bombarded, bombarding)' },
+      { id: 3, deck: 'ds6', deckShort: 'Unit 6: Ageism', word: 'regarding', cantonese: '關於、至於', forms: 'prep. | v. regard (regarded, regarded, regarding)' },
+      { id: 4, deck: 'ds6', deckShort: 'Unit 6: Ageism', word: 'perspective', cantonese: '觀點、角度、視野', forms: 'n. (pl. perspectives)' },
+      { id: 5, deck: 'ds6', deckShort: 'Unit 6: Ageism', word: 'a threat to', cantonese: '對……的威脅', forms: 'n. phr. (pl. threats to) | v. threaten (threatened, threatening)' },
+      { id: 6, deck: 'ds6', deckShort: 'Unit 6: Ageism', word: 'interactive', cantonese: '互動的', forms: 'adj. | v. interact (interacted, interacting) | n. interaction | adv. interactively' },
+      { id: 7, deck: 'ds6', deckShort: 'Unit 6: Ageism', word: '(be) diagnosed with', cantonese: '被診斷出患有……', forms: 'phr. v. (passive: is/are/was/were diagnosed with) | v. diagnose | n. diagnosis (pl. diagnoses)' },
+      { id: 8, deck: 'ds6', deckShort: 'Unit 6: Ageism', word: 'productivity', cantonese: '生產力、效率', forms: 'n. (uncountable) | adj. productive | v. produce | adv. productively' },
+      { id: 9, deck: 'ds6', deckShort: 'Unit 6: Ageism', word: 'immersive', cantonese: '沉浸式的、使人全神貫注的', forms: 'adj. | v. immerse (immersed, immersing) | n. immersion' },
+      { id: 10, deck: 'ds6', deckShort: 'Unit 6: Ageism', word: 'struggle', cantonese: '掙扎、奮鬥、努力應付', forms: 'v. (struggled, struggled, struggling) | n. (pl. struggles)' },
+      { id: 11, deck: 'ds6', deckShort: 'Unit 6: Ageism', word: 'motivate', cantonese: '激勵、推動', forms: 'v. (motivated, motivated, motivating) | n. motivation | adj. motivated / motivating' },
+      { id: 12, deck: 'ds6', deckShort: 'Unit 6: Ageism', word: 'community', cantonese: '社區、群體', forms: 'n. (pl. communities)' },
+      { id: 13, deck: 'ds6', deckShort: 'Unit 6: Ageism', word: 'volunteer', cantonese: '做義工、自願去做 / 義工', forms: 'v. (volunteered, volunteered, volunteering) | n. (pl. volunteers) | adj. voluntary' },
+      { id: 14, deck: 'ds6', deckShort: 'Unit 6: Ageism', word: 'analyse', cantonese: '分析', forms: 'v. (analysed, analysed, analysing) | n. analysis (pl. analyses) | adj. analytical' },
+      { id: 15, deck: 'ds6', deckShort: 'Unit 6: Ageism', word: 'collaboration', cantonese: '合作、協作', forms: 'n. (pl. collaborations) | v. collaborate (collaborated, collaborating) | adj. collaborative' },
+      { id: 16, deck: 'ds6', deckShort: 'Unit 6: Ageism', word: '*inclusivity', cantonese: '包容性、共融', forms: 'n. (uncountable) | v. include | adj. inclusive' },
+      { id: 17, deck: 'ds6', deckShort: 'Unit 6: Ageism', word: 'empower', cantonese: '賦權、使能夠、增強力量', forms: 'v. (empowered, empowered, empowering) | n. empowerment | adj. empowering' },
+      { id: 18, deck: 'ds6', deckShort: 'Unit 6: Ageism', word: 'innovation', cantonese: '創新、革新', forms: 'n. (pl. innovations) | v. innovate (innovated, innovating) | adj. innovative' },
+      { id: 19, deck: 'ds6', deckShort: 'Unit 6: Ageism', word: '*aspiration', cantonese: '抱負、志向、渴望', forms: 'n. (pl. aspirations) | v. aspire (aspired, aspiring)' },
+      { id: 20, deck: 'ds6', deckShort: 'Unit 6: Ageism', word: 'pursue', cantonese: '追求、追逐', forms: 'v. (pursued, pursued, pursuing) | n. pursuit (pl. pursuits)' },
+
+      // --- DECK 2: North Star 4 Unit 8 (Smartphone-induced problems) ---
+      { id: 21, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'widespread', cantonese: '廣泛的、普遍的', forms: 'adj.' },
+      { id: 22, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'reliance on', cantonese: '對……的依賴', forms: 'n. phr. (uncountable) | v. rely on (relied, relying) | adj. reliable' },
+      { id: 23, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'effect', cantonese: '影響、效果', forms: 'n. (pl. effects) | adj. effective | adv. effectively' },
+      { id: 24, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'alongside', cantonese: '在……旁邊、與……一起', forms: 'prep. / adv.' },
+      { id: 25, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'phenomenon', cantonese: '現象', forms: 'n. (pl. phenomena) | adj. phenomenal' },
+      { id: 26, deck: 'ns8', deckShort: 'NS4 Unit 8', word: '(be) associated with', cantonese: '與……有關聯、相關', forms: 'phr. v. (passive: is/are/was/were associated with) | v. associate | n. association' },
+      { id: 27, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'address', cantonese: '處理、解決 / 演說 / 地址', forms: 'v. (addressed, addressed, addressing) | n. (pl. addresses)' },
+      { id: 28, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'urge', cantonese: '催促、強烈建議 / 衝動', forms: 'v. (urged, urged, urging) | n. (pl. urges) | adj. urgent' },
+      { id: 29, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'distant', cantonese: '遙遠的、疏遠的', forms: 'adj. | n. distance | adv. distantly' },
+      { id: 30, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'necessity', cantonese: '必需品、必要性', forms: 'n. (pl. necessities) | adj. necessary | adv. necessarily' },
+      { id: 31, deck: 'ns8', deckShort: 'NS4 Unit 8', word: '*scarcely', cantonese: '幾乎不、簡直不', forms: 'adv. | adj. scarce | n. scarcity' },
+      { id: 32, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'astonishing', cantonese: '令人驚訝的', forms: 'adj. | v. astonish (astonished, astonishing) | n. astonishment' },
+      { id: 33, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'especially', cantonese: '尤其是、特別地', forms: 'adv. | adj. especial / special' },
+      { id: 34, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'unsettling', cantonese: '令人不安的、令人焦慮的', forms: 'adj. | v. unsettle (unsettled, unsettling)' },
+      { id: 35, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'perception', cantonese: '看法、感知、認知', forms: 'n. (pl. perceptions) | v. perceive (perceived, perceiving)' },
+      { id: 36, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'enormous', cantonese: '巨大的、龐大的', forms: 'adj. | adv. enormously' },
+      { id: 37, deck: 'ns8', deckShort: 'NS4 Unit 8', word: '*garner', cantonese: '獲得、贏得、收集', forms: 'v. (garnered, garnered, garnering)' },
+      { id: 38, deck: 'ns8', deckShort: 'NS4 Unit 8', word: '*compulsive', cantonese: '強迫性的、難以控制的', forms: 'adj. | n. compulsion | adv. compulsively' },
+      { id: 39, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'access', cantonese: '接觸、使用、獲取 / 通道', forms: 'n. (uncountable) | v. (accessed, accessed, accessing) | adj. accessible' },
+      { id: 40, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'trigger', cantonese: '觸發、引起 / 扳機', forms: 'v. (triggered, triggered, triggering) | n. (pl. triggers)' },
+      { id: 41, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'behavior', cantonese: '行為、舉止', forms: 'n. (pl. behaviors) | v. behave (behaved, behaving) | adj. behavioral' },
+      { id: 42, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'responsibility', cantonese: '責任、職責', forms: 'n. (pl. responsibilities) | adj. responsible | adv. responsibly' },
+      { id: 43, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'capable of', cantonese: '有能力做……的', forms: 'adj. phr. | n. capability | adv. capably' },
+      { id: 44, deck: 'ns8', deckShort: 'NS4 Unit 8', word: '*reluctant', cantonese: '不情願的、勉強的', forms: 'adj. | n. reluctance | adv. reluctantly' },
+      { id: 45, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'addiction', cantonese: '成癮、沉迷', forms: 'n. (pl. addictions) | adj. addicted / addictive | n. addict' },
+      { id: 46, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'consensus', cantonese: '共識、一致意見', forms: 'n. (uncountable / singular)' },
+      { id: 47, deck: 'ns8', deckShort: 'NS4 Unit 8', word: '*temptation', cantonese: '誘惑', forms: 'n. (pl. temptations) | v. tempt (tempted, tempting) | adj. tempting' },
+      { id: 48, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'resist', cantonese: '抵抗、抗拒、忍住', forms: 'v. (resisted, resisted, resisting) | n. resistance | adj. resistant' },
+      { id: 49, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'trend', cantonese: '趨勢、潮流', forms: 'n. (pl. trends) | adj. trendy' },
+      { id: 50, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'necessarily', cantonese: '必然地、一定', forms: 'adv. | adj. necessary | n. necessity' },
+      { id: 51, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'organization', cantonese: '組織、機構', forms: 'n. (pl. organizations) | v. organize (organized, organizing) | adj. organized' },
+      { id: 52, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'withdrawal', cantonese: '退出、撤回、戒斷反應', forms: 'n. (pl. withdrawals) | v. withdraw (withdrew, withdrawn, withdrawing)' },
+      { id: 53, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'frustration', cantonese: '沮喪、挫折感', forms: 'n. (pl. frustrations) | v. frustrate (frustrated, frustrating) | adj. frustrated / frustrating' },
+      { id: 54, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'concentrate', cantonese: '集中精神、專注', forms: 'v. (concentrated, concentrated, concentrating) | n. concentration' },
+      { id: 55, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'virtual', cantonese: '虛擬的、實質上的', forms: 'adj. | adv. virtually' },
+      { id: 56, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'effectively', cantonese: '有效地', forms: 'adv. | adj. effective | n. effect' },
+      { id: 57, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'unexpectedly', cantonese: '出乎意料地', forms: 'adv. | adj. unexpected | v. expect' },
+      { id: 58, deck: 'ns8', deckShort: 'NS4 Unit 8', word: 'bond', cantonese: '聯繫、紐帶 / 建立關係', forms: 'n. (pl. bonds) | v. (bonded, bonded, bonding)' },
+
+      // --- DECK 3: World within Words 2 (Marine resources) ---
+      { id: 59, deck: 'www2', deckShort: 'WWW2: Marine', word: 'reveal', cantonese: '揭露、顯示', forms: 'v. (revealed, revealed, revealing) | n. revelation' },
+      { id: 60, deck: 'www2', deckShort: 'WWW2: Marine', word: 'stem from', cantonese: '源於、來自', forms: 'phr. v. (stemmed from, stemmed from, stemming from)' },
+      { id: 61, deck: 'www2', deckShort: 'WWW2: Marine', word: 'ultimately', cantonese: '最終、歸根結底', forms: 'adv. | adj. ultimate' },
+      { id: 62, deck: 'www2', deckShort: 'WWW2: Marine', word: 'spark', cantonese: '引發、激發 / 火花', forms: 'v. (sparked, sparked, sparking) | n. (pl. sparks)' },
+      { id: 63, deck: 'www2', deckShort: 'WWW2: Marine', word: '*mesmerizing', cantonese: '令人著迷的、吸引人的', forms: 'adj. | v. mesmerize (mesmerized, mesmerizing)' },
+      { id: 64, deck: 'www2', deckShort: 'WWW2: Marine', word: 'crisis', cantonese: '危機', forms: 'n. (pl. crises)' },
+      { id: 65, deck: 'www2', deckShort: 'WWW2: Marine', word: 'footage', cantonese: '影片片段、鏡頭畫面', forms: 'n. (uncountable)' },
+      { id: 66, deck: 'www2', deckShort: 'WWW2: Marine', word: 'contamination', cantonese: '污染', forms: 'n. (uncountable) | v. contaminate (contaminated, contaminating) | adj. contaminated' },
+      { id: 67, deck: 'www2', deckShort: 'WWW2: Marine', word: 'annual', cantonese: '每年的、年度的', forms: 'adj. | adv. annually' },
+      { id: 68, deck: 'www2', deckShort: 'WWW2: Marine', word: '*exacerbate', cantonese: '使惡化、加劇', forms: 'v. (exacerbated, exacerbated, exacerbating) | n. exacerbation' },
+      { id: 69, deck: 'www2', deckShort: 'WWW2: Marine', word: 'typically', cantonese: '通常、典型地', forms: 'adv. | adj. typical' },
+
+      // --- DECK 4: Reading for the Real World Unit 5 & 6 ---
+      { id: 70, deck: 'rrw', deckShort: 'RRW Unit 5', word: 'alternative', cantonese: '替代的、另一選擇', forms: 'n. (pl. alternatives) | adj. alternative | adv. alternatively' },
+      { id: 71, deck: 'rrw', deckShort: 'RRW Unit 5', word: 'compelling', cantonese: '引人入勝的、令人信服的', forms: 'adj. | v. compel (compelled, compelling)' },
+      { id: 72, deck: 'rrw', deckShort: 'RRW Unit 5', word: 'incentive', cantonese: '誘因、激勵、獎勵', forms: 'n. (pl. incentives)' },
+      { id: 73, deck: 'rrw', deckShort: 'RRW Unit 5', word: 'propose', cantonese: '提議、建議', forms: 'v. (proposed, proposed, proposing) | n. proposal' },
+      { id: 74, deck: 'rrw', deckShort: 'RRW Unit 5', word: 'utilize', cantonese: '利用、使用', forms: 'v. (utilized, utilized, utilizing) | n. utilization' },
+      { id: 75, deck: 'rrw', deckShort: 'RRW Unit 5', word: 'essentially', cantonese: '本質上、基本上', forms: 'adv. | adj. essential | n. essence' },
+      { id: 76, deck: 'rrw', deckShort: 'RRW Unit 6', word: 'innocence', cantonese: '無辜、清白、天真', forms: 'n. (uncountable) | adj. innocent | adv. innocently' },
+      { id: 77, deck: 'rrw', deckShort: 'RRW Unit 6', word: 'accusation', cantonese: '指控、控告', forms: 'n. (pl. accusations) | v. accuse (accused, accusing)' },
+      { id: 78, deck: 'rrw', deckShort: 'RRW Unit 6', word: 'authority', cantonese: '權威、授權、當局', forms: 'n. (pl. authorities) | v. authorize | adj. authoritative' },
+      { id: 79, deck: 'rrw', deckShort: 'RRW Unit 6', word: 'obligation', cantonese: '責任、義務', forms: 'n. (pl. obligations) | v. obligate / oblige | adj. obligatory' },
+      { id: 80, deck: 'rrw', deckShort: 'RRW Unit 6', word: 'influence', cantonese: '影響、影響力', forms: 'n. (pl. influences) | v. (influenced, influenced, influencing) | adj. influential' },
+      { id: 81, deck: 'rrw', deckShort: 'RRW Unit 6', word: 'sympathy', cantonese: '同情、同情心', forms: 'n. (uncountable / pl. sympathies) | v. sympathize (sympathized, sympathizing) | adj. sympathetic | adv. sympathetically' },
+    ];
+
+    // State
+    const STORAGE_KEY = 'ktls_s3_vocab_learned_v1';
+    let learnedIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+    let activeDeck = 'all';
+    let reviewOnly = false;
+    let isShuffled = false;
+    let currentIndex = 0;
+    let isFlipped = false;
+    let currentCards = [];
+
+    // DOM Elements
+    const deckTabsEl = document.getElementById('deck-tabs');
+    const flashcardEl = document.getElementById('flashcard');
+    const cardStageEl = document.getElementById('card-stage');
+    const emptyStateEl = document.getElementById('empty-state');
+    const currentIndexEl = document.getElementById('current-index');
+    const totalCountEl = document.getElementById('total-count');
+    const deckProgressPercentEl = document.getElementById('deck-progress-percent');
+    const progressBarEl = document.getElementById('progress-bar');
+    const learnedCountEl = document.getElementById('learned-count');
+    const reviewCountBtnEl = document.getElementById('review-count-btn');
+    const filterReviewBtn = document.getElementById('filter-review-btn');
+    const shuffleBtn = document.getElementById('shuffle-btn');
+    const searchInput = document.getElementById('search-input');
+    const referenceTbody = document.getElementById('reference-tbody');
+    const toastEl = document.getElementById('toast');
+
+    // Toast helper
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-2');
+      }, 2000);
+    }
+
+    // Save learned state
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...learnedIds]));
+      learnedCountEl.textContent = learnedIds.size;
+    }
+
+    // Build filtered card array
+    function buildDeck() {
+      let list = activeDeck === 'all'
+        ? [...VOCAB_DATA]
+        : VOCAB_DATA.filter(item => item.deck === activeDeck);
+
+      const deckReviewCount = list.filter(item => !learnedIds.has(item.id)).length;
+      reviewCountBtnEl.textContent = deckReviewCount;
+
+      if (reviewOnly) {
+        list = list.filter(item => !learnedIds.has(item.id));
+      }
+
+      if (isShuffled) {
+        for (let i = list.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [list[i], list[j]] = [list[j], list[i]];
+        }
+      }
+
+      currentCards = list;
+      if (currentIndex >= currentCards.length) currentIndex = 0;
+      renderCard();
+      renderReferenceTable();
+    }
+
+    // Render deck tabs
+    function renderDeckTabs() {
+      deckTabsEl.innerHTML = DECKS.map(d => {
+        const active = d.id === activeDeck;
+        return `
+          <button
+            data-deck="${d.id}"
+            class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer border ${
+              active
+                ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm shadow-indigo-200'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+            }"
+          >
+            ${d.label} <span class="ml-1 opacity-75 text-[11px]">(${d.count})</span>
+          </button>
+        `;
+      }).join('');
+
+      deckTabsEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeDeck = btn.dataset.deck;
+          currentIndex = 0;
+          setFlip(false);
+          renderDeckTabs();
+          buildDeck();
+        });
+      });
+    }
+
+    // Flip helper
+    function setFlip(val) {
+      isFlipped = val;
+      if (isFlipped) {
+        flashcardEl.classList.add('rotate-y-180');
+      } else {
+        flashcardEl.classList.remove('rotate-y-180');
+      }
+    }
+
+    // Render active card
+    function renderCard() {
+      learnedCountEl.textContent = learnedIds.size;
+
+      if (currentCards.length === 0) {
+        cardStageEl.classList.add('hidden');
+        emptyStateEl.classList.remove('hidden');
+        currentIndexEl.textContent = 0;
+        totalCountEl.textContent = 0;
+        deckProgressPercentEl.textContent = '(0%)';
+        progressBarEl.style.width = '0%';
+        return;
+      }
+
+      cardStageEl.classList.remove('hidden');
+      emptyStateEl.classList.add('hidden');
+
+      const card = currentCards[currentIndex];
+      const isLearned = learnedIds.has(card.id);
+
+      // Update progress
+      const num = currentIndex + 1;
+      const total = currentCards.length;
+      const pct = Math.round((num / total) * 100);
+      currentIndexEl.textContent = num;
+      totalCountEl.textContent = total;
+      deckProgressPercentEl.textContent = `(${pct}%)`;
+      progressBarEl.style.width = `${pct}%`;
+
+      // Front
+      document.getElementById('front-deck-badge').textContent = card.deckShort;
+      document.getElementById('front-id-badge').textContent = `#${card.id}`;
+      document.getElementById('front-cantonese').textContent = card.cantonese;
+
+      const statusBadge = document.getElementById('front-status-badge');
+      if (isLearned) {
+        statusBadge.textContent = 'Learned';
+        statusBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60';
+      } else {
+        statusBadge.textContent = 'Need Review';
+        statusBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/60';
+      }
+
+      // Back
+      document.getElementById('back-deck-badge').textContent = card.deckShort;
+      document.getElementById('back-id-badge').textContent = `#${card.id}`;
+      document.getElementById('back-cantonese-sub').textContent = card.cantonese;
+      document.getElementById('back-word').textContent = card.word;
+
+      // Render structured form pills
+      const formsContainer = document.getElementById('back-forms');
+      const parts = card.forms.split('|').map(s => s.trim());
+      formsContainer.innerHTML = parts.map(part => `
+        <span class="inline-block px-3 py-1.5 rounded-xl bg-white border border-indigo-100 shadow-xs text-xs sm:text-sm font-medium text-slate-700">
+          ${part}
+        </span>
+      `).join('');
+    }
+
+    // Navigation
+    function prevCard() {
+      if (currentCards.length === 0) return;
+      setFlip(false);
+      currentIndex = (currentIndex - 1 + currentCards.length) % currentCards.length;
+      renderCard();
+    }
+
+    function nextCard() {
+      if (currentCards.length === 0) return;
+      setFlip(false);
+      currentIndex = (currentIndex + 1) % currentCards.length;
+      renderCard();
+    }
+
+    // Pronounce English word via Web Speech API
+    function speakWord(e) {
+      e.stopPropagation();
+      if (!('speechSynthesis' in window) || currentCards.length === 0) {
+        showToast('Audio not supported in this browser');
+        return;
+      }
+      const raw = currentCards[currentIndex].word.replace(/^\*/, '').replace(/\(be\)\s*/i, 'be ');
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(raw);
+      utter.lang = 'en-GB';
+      utter.rate = 0.92;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // Reference Table
+    function renderReferenceTable() {
+      const q = searchInput.value.trim().toLowerCase();
+      let list = activeDeck === 'all' ? VOCAB_DATA : VOCAB_DATA.filter(i => i.deck === activeDeck);
+      if (q) {
+        list = list.filter(i =>
+          i.word.toLowerCase().includes(q) ||
+          i.cantonese.toLowerCase().includes(q) ||
+          i.forms.toLowerCase().includes(q) ||
+          i.deckShort.toLowerCase().includes(q)
+        );
+      }
+
+      if (list.length === 0) {
+        referenceTbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">No matching vocabulary words found.</td></tr>`;
+        return;
+      }
+
+      referenceTbody.innerHTML = list.map(item => {
+        const isLearned = learnedIds.has(item.id);
+        return `
+          <tr data-id="${item.id}" class="hover:bg-indigo-50/50 transition cursor-pointer">
+            <td class="py-3 px-4 text-xs font-mono text-slate-400">${item.id}</td>
+            <td class="py-3 px-4 font-semibold text-indigo-700">${item.word}</td>
+            <td class="py-3 px-4 text-slate-800">${item.cantonese}</td>
+            <td class="py-3 px-4 text-xs text-slate-500 hidden md:table-cell">${item.forms}</td>
+            <td class="py-3 px-4 text-right">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                isLearned ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
+              }">
+                ${isLearned ? 'Learned' : 'Review'}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      referenceTbody.querySelectorAll('tr[data-id]').forEach(row => {
+        row.addEventListener('click', () => {
+          const id = Number(row.dataset.id);
+          const idx = currentCards.findIndex(c => c.id === id);
+          if (idx !== -1) {
+            currentIndex = idx;
+          } else {
+            // Switch to All if card not in filtered review-only view
+            reviewOnly = false;
+            filterReviewBtn.classList.remove('bg-amber-50', 'border-amber-300', 'text-amber-800');
+            buildDeck();
+            const newIdx = currentCards.findIndex(c => c.id === id);
+            if (newIdx !== -1) currentIndex = newIdx;
+          }
+          setFlip(false);
+          renderCard();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    // Event Listeners
+    flashcardEl.addEventListener('click', () => setFlip(!isFlipped));
+    document.getElementById('flip-btn').addEventListener('click', () => setFlip(!isFlipped));
+    document.getElementById('prev-btn').addEventListener('click', prevCard);
+    document.getElementById('next-btn').addEventListener('click', nextCard);
+    document.getElementById('speak-btn').addEventListener('click', speakWord);
+
+    document.getElementById('mark-learned-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (currentCards.length === 0) return;
+      const card = currentCards[currentIndex];
+      learnedIds.add(card.id);
+      saveProgress();
+      showToast(`Marked "${card.word}" as Learned`);
+      if (reviewOnly) {
+        setFlip(false);
+        buildDeck();
+      } else {
+        renderCard();
+        renderReferenceTable();
+        buildDeck();
+      }
+    });
+
+    document.getElementById('mark-review-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (currentCards.length === 0) return;
+      const card = currentCards[currentIndex];
+      learnedIds.delete(card.id);
+      saveProgress();
+      showToast(`Marked "${card.word}" for Review`);
+      renderCard();
+      renderReferenceTable();
+      const deckList = activeDeck === 'all' ? VOCAB_DATA : VOCAB_DATA.filter(i => i.deck === activeDeck);
+      reviewCountBtnEl.textContent = deckList.filter(i => !learnedIds.has(i.id)).length;
+    });
+
+    filterReviewBtn.addEventListener('click', () => {
+      reviewOnly = !reviewOnly;
+      filterReviewBtn.classList.toggle('bg-amber-50', reviewOnly);
+      filterReviewBtn.classList.toggle('border-amber-300', reviewOnly);
+      filterReviewBtn.classList.toggle('text-amber-800', reviewOnly);
+      currentIndex = 0;
+      setFlip(false);
+      buildDeck();
+    });
+
+    document.getElementById('show-all-empty-btn').addEventListener('click', () => {
+      reviewOnly = false;
+      filterReviewBtn.classList.remove('bg-amber-50', 'border-amber-300', 'text-amber-800');
+      buildDeck();
+    });
+
+    shuffleBtn.addEventListener('click', () => {
+      isShuffled = !isShuffled;
+      shuffleBtn.classList.toggle('bg-indigo-50', isShuffled);
+      shuffleBtn.classList.toggle('border-indigo-300', isShuffled);
+      shuffleBtn.classList.toggle('text-indigo-700', isShuffled);
+      currentIndex = 0;
+      setFlip(false);
+      buildDeck();
+      showToast(isShuffled ? 'Deck shuffled!' : 'Restored original order');
+    });
+
+    // Reset modal
+    const resetModal = document.getElementById('reset-modal');
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+      learnedIds.clear();
+      saveProgress();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      setFlip(false);
+      buildDeck();
+      showToast('Progress reset');
+    });
+
+    // Scroll to reference list
+    document.getElementById('toggle-list-btn').addEventListener('click', () => {
+      document.getElementById('reference-section').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Search input
+    searchInput.addEventListener('input', renderReferenceTable);
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        setFlip(!isFlipped);
+      } else if (e.code === 'ArrowRight') {
+        nextCard();
+      } else if (e.code === 'ArrowLeft') {
+        prevCard();
+      }
+    });
+
+    // Initialize
+    renderDeckTabs();
+    buildDeck();
+  </script>
+</body>
+</html>
